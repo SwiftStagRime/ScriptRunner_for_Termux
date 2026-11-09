@@ -597,6 +597,15 @@ private fun ScriptList(
     }
 }
 
+/** One-line card preview; does bounded work regardless of script size. */
+private fun codePreview(code: String): String =
+    code
+        .trimStart()
+        .take(64)
+        .replace('\n', ' ')
+        .trim()
+        .take(50)
+
 @Composable
 private fun ScriptItem(
     script: Script,
@@ -645,11 +654,7 @@ private fun ScriptItem(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text =
-                        script.code
-                            .trim()
-                            .take(50)
-                            .replace("\n", " "),
+                    text = codePreview(script.code),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

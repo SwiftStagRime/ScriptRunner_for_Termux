@@ -97,6 +97,7 @@ class KeyManager
 
         private fun getMasterKeyOrThrow(): Aead {
             // Integrates Tink with Android KeyStore for hardware-backed securi
+            tinkRegistered
             return AndroidKeysetManager
                 .Builder()
                 .withSharedPref(context, KEYSET_NAME, PREF_FILE_NAME)
@@ -134,14 +135,18 @@ class KeyManager
             private const val DB_NAME = "script_runner_secure.db"
 
             private val DB_KEY_PREF = stringPreferencesKey("encrypted_room_passphrase")
-            private val AEAD_KEY_TEMPLATE = AesGcmKeyManager.aes256GcmTemplate()
 
-            init {
+            // Lazy: eager Tink init here would run in the class's static
+            // initializer, i.e. on the main thread during Hilt injection.
+            private val AEAD_KEY_TEMPLATE by lazy { AesGcmKeyManager.aes256GcmTemplate() }
+
+            private val tinkRegistered by lazy {
                 try {
                     AeadConfig.register()
                 } catch (e: Exception) {
                     Log.e("AeadConfig error", e.toString())
                 }
+                true
             }
         }
     }
