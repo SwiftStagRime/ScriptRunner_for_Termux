@@ -374,6 +374,19 @@ private fun ExamplesSection(
 
     Spacer(modifier = Modifier.height(8.dp))
 
+    val curlScriptArgs =
+        "curl -H \"Authorization: Bearer $token\" " +
+            "\"http://127.0.0.1:$port/trigger/script/{code}?args=hello%20world&env_MY_VAR=42\""
+    CodeBlock(
+        label = stringResource(R.string.webhook_example_script_args),
+        code = curlScriptArgs,
+        clipboard = clipboard,
+        scope = scope,
+        onCopied = { showCopied = it },
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
     val curlAutomation =
         """curl -H "Authorization: Bearer $token" http://127.0.0.1:$port/trigger/automation/{code}"""
     CodeBlock(

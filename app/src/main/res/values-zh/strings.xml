@@ -24,6 +24,8 @@
     <string name="home_screen_label">主屏幕</string>
     <string name="show_tiles_banner_label">磁贴横幅</string>
     <string name="show_tiles_banner_desc">在主屏幕顶部显示快捷设置磁贴横幅</string>
+    <string name="dynamic_shortcuts_label">动态快捷方式</string>
+    <string name="dynamic_shortcuts_desc">将脚本公开为系统快捷方式，以便启动器和自动化应用查找并启动它们。仅限前 50 个脚本。</string>
     <string name="menu_export_script">导出脚本</string>
     <string name="export_script_title">导出脚本</string>
     <string name="export_script_format_label">格式</string>
@@ -104,6 +106,9 @@
     <string name="menu_configuration">配置</string>
     <string name="menu_pin_shortcut">固定快捷方式</string>
     <string name="menu_delete">删除</string>
+    <string name="menu_duplicate">复制副本</string>
+    <string name="duplicate_name_suffix">（副本）</string>
+    <string name="msg_script_duplicated">脚本已复制</string>
     <string name="cd_script_icon">脚本图标</string>
     <string name="msg_running_script">正在运行: %1$s</string>
     <string name="error_termux_not_installed">错误: 未安装 Termux。</string>
@@ -503,7 +508,8 @@
     <string name="webhook_examples_label">请求示例</string>
     <string name="webhook_example_script">按 ID 触发脚本</string>
     <string name="webhook_example_automation">按 ID 触发自动化</string>
-    <string name="webhook_query_param_hint">令牌也可以通过 URL 中的 ?token=您的令牌 传递。</string>
+    <string name="webhook_example_script_args">带参数触发脚本</string>
+    <string name="webhook_query_param_hint">令牌也可以通过 URL 中的 ?token=您的令牌 传递。脚本触发器支持可选查询参数：args、prefix 以及用于额外环境变量的 env_名称=值。</string>
     <string name="webhook_enable_label">启用 Webhook 服务器</string>
     <string name="webhook_running_indicator">正在端口 %1$d 运行</string>
     <string name="webhook_stopped_indicator">已停止</string>

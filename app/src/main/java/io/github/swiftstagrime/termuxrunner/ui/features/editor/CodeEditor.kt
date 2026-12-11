@@ -1,5 +1,8 @@
 package io.github.swiftstagrime.termuxrunner.ui.features.editor
 
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.TextPaint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -10,6 +13,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,6 +83,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -92,7 +99,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -164,7 +170,8 @@ fun CodeEditor(
     var isFocused by remember { mutableStateOf(false) }
     var editorViewportHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
-    val currentCode by rememberUpdatedState(code)
+    val currentCodeState = rememberUpdatedState(code)
+    val currentCode by currentCodeState
 
 
     LaunchedEffect(Unit) {
@@ -248,6 +255,46 @@ fun CodeEditor(
             EditorActions(onCodeChange, interpreter, undoStack, redoStack)
         }
 
+    // Stable identities keep the toolbar from recomposing on every keystroke;
+    // the handlers read the latest code through `currentCodeState`.
+    val toolbarHandlers =
+        remember(actions, interpreter, coroutineScope, verticalScrollState, clipboardManager, context) {
+            EditorToolbarHandlers(
+                onUndo = { actions.undo(actions.onCodeChange) },
+                onRedo = { actions.redo(actions.onCodeChange) },
+                onToggleSearch = { isSearchVisible = !isSearchVisible },
+                onToggleComment = {
+                    onCodeChange(
+                        currentCodeState.value.toggleComment(
+                            LanguageUtils.getCommentSymbol(interpreter),
+                        ),
+                    )
+                },
+                onHide = { isAccessoryVisible = false },
+                onInsertSymbol = { actions.handleInsertSymbol(currentCodeState.value, it) },
+                onSelectAll = { actions.selectAll(currentCodeState.value) },
+                onPaste = {
+                    val clipData = clipboardManager.nativeClipboard.primaryClip
+                    val text =
+                        if (clipData != null && clipData.itemCount > 0) {
+                            clipData.getItemAt(0).coerceToText(context).toString()
+                        } else {
+                            null
+                        }
+                    actions.handlePaste(currentCodeState.value, text)
+                },
+                onToggleWrap = { isWrappingEnabled = !isWrappingEnabled },
+                onScrollTop = { coroutineScope.launch { verticalScrollState.animateScrollTo(0) } },
+                onScrollBottom = {
+                    coroutineScope.launch {
+                        verticalScrollState.animateScrollTo(
+                            verticalScrollState.maxValue,
+                        )
+                    }
+                },
+            )
+        }
+
     Box(
         modifier =
             modifier
@@ -282,6 +329,7 @@ fun CodeEditor(
                 visualTransformation = searchTransformation,
                 focusRequester = focusRequester,
                 onViewportSizeChange = { editorViewportHeightPx = it },
+                viewportHeightPx = editorViewportHeightPx,
                 onFocusChange = { isFocused = it },
                 onBottomClick = { actions.handleBottomClick(code, focusRequester) },
             )
@@ -289,48 +337,25 @@ fun CodeEditor(
 
         EditorAccessoryWrapper(
             isVisible = isAccessoryVisible,
-            onShow = { isAccessoryVisible = true },
+            onShow = remember { { isAccessoryVisible = true } },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             EditorAccessoryToolbar(
                 undoEnabled = undoStack.size > 1,
                 redoEnabled = redoStack.isNotEmpty(),
-                onUndo = { actions.undo(onCodeChange) },
-                onRedo = { actions.redo(onCodeChange) },
-                onToggleSearch = { isSearchVisible = !isSearchVisible },
-                onToggleComment = {
-                    onCodeChange(
-                        code.toggleComment(
-                            LanguageUtils.getCommentSymbol(
-                                interpreter,
-                            ),
-                        ),
-                    )
-                },
-                onHide = { isAccessoryVisible = false },
-                onInsertSymbol = { actions.handleInsertSymbol(code, it) },
+                onUndo = toolbarHandlers.onUndo,
+                onRedo = toolbarHandlers.onRedo,
+                onToggleSearch = toolbarHandlers.onToggleSearch,
+                onToggleComment = toolbarHandlers.onToggleComment,
+                onHide = toolbarHandlers.onHide,
+                onInsertSymbol = toolbarHandlers.onInsertSymbol,
                 interpreter = interpreter,
-                onSelectAll = { actions.selectAll(code) },
-                onPaste = {
-                    val clipData = clipboardManager.nativeClipboard.primaryClip
-                    val text =
-                        if (clipData != null && clipData.itemCount > 0) {
-                            clipData.getItemAt(0).coerceToText(context).toString()
-                        } else {
-                            null
-                        }
-                    actions.handlePaste(code, text)
-                },
-                onToggleWrap = { isWrappingEnabled = !isWrappingEnabled },
+                onSelectAll = toolbarHandlers.onSelectAll,
+                onPaste = toolbarHandlers.onPaste,
+                onToggleWrap = toolbarHandlers.onToggleWrap,
                 isWrappingEnabled = isWrappingEnabled,
-                onScrollTop = { coroutineScope.launch { verticalScrollState.animateScrollTo(0) } },
-                onScrollBottom = {
-                    coroutineScope.launch {
-                        verticalScrollState.animateScrollTo(
-                            verticalScrollState.maxValue,
-                        )
-                    }
-                },
+                onScrollTop = toolbarHandlers.onScrollTop,
+                onScrollBottom = toolbarHandlers.onScrollBottom,
             )
         }
     }
@@ -380,6 +405,20 @@ private fun EditorAccessoryWrapper(
         }
     }
 }
+
+private class EditorToolbarHandlers(
+    val onUndo: () -> Unit,
+    val onRedo: () -> Unit,
+    val onToggleSearch: () -> Unit,
+    val onToggleComment: () -> Unit,
+    val onHide: () -> Unit,
+    val onInsertSymbol: (String) -> Unit,
+    val onSelectAll: () -> Unit,
+    val onPaste: () -> Unit,
+    val onToggleWrap: () -> Unit,
+    val onScrollTop: () -> Unit,
+    val onScrollBottom: () -> Unit,
+)
 
 private class EditorActions(
     val onCodeChange: (TextFieldValue) -> Unit,
@@ -527,6 +566,7 @@ private fun MainEditorArea(
     visualTransformation: VisualTransformation,
     focusRequester: FocusRequester,
     onViewportSizeChange: (Int) -> Unit,
+    viewportHeightPx: Int,
     onFocusChange: (Boolean) -> Unit,
     onBottomClick: () -> Unit,
 ) {
@@ -547,6 +587,7 @@ private fun MainEditorArea(
             scrollState,
             EXTRA_LINES_COUNT,
             TOOLBAR_HEIGHT_DP.dp,
+            viewportHeightPx,
         )
 
         Box(
@@ -789,87 +830,129 @@ private fun LineNumberGutter(
     scrollState: ScrollState,
     extraLines: Int,
     bottomBuffer: Dp,
+    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
 ) {
-    val fontSize = 14.sp
-    val lineHeight = 20.sp
+    val density = LocalDensity.current
+    val fontSizePx = with(density) { 14.sp.toPx() }
+    val lineHeightPx = with(density) { 20.sp.toPx() }
+    val topPaddingPx = with(density) { EDITOR_TOP_PADDING_DP.dp.toPx() }
+    val sidePaddingPx = with(density) { 4.dp.toPx() }
+    val bottomBufferPx = with(density) { bottomBuffer.toPx() }
 
-    Column(
-        modifier =
-            modifier
-                .width(48.dp)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-                .verticalScroll(scrollState)
-                .padding(top = 16.dp),
-        horizontalAlignment = Alignment.End,
-    ) {
-        if (layoutResult != null) {
-            val lineStarts =
-                remember(text) {
-                    val starts = mutableSetOf<Int>()
-                    starts.add(0)
-                    text.forEachIndexed { index, char ->
-                        if (char == '\n') starts.add(index + 1)
-                    }
-                    starts
-                }
+    val numberColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+    val extraNumberColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f).toArgb()
 
-            var lastDrawnLine = -1
-            for (i in 0 until layoutResult.lineCount) {
-                val startOffset = layoutResult.getLineStart(i)
-                val isNewPhysicalLine = lineStarts.contains(startOffset)
-
-                Box(
-                    modifier =
-                        Modifier.height(
-                            with(LocalDensity.current) {
-                                (layoutResult.getLineBottom(i) - layoutResult.getLineTop(i)).toDp()
-                            },
-                        ),
-                ) {
-                    if (isNewPhysicalLine) {
-                        lastDrawnLine++
-                        Text(
-                            text = (lastDrawnLine + 1).toString(),
-                            style =
-                                TextStyle(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = fontSize,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.End,
-                                ),
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp),
-                        )
-                    }
-                }
+    val numberPaint =
+        remember(numberColor, fontSizePx) {
+            TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = Typeface.MONOSPACE
+                textSize = fontSizePx
+                color = numberColor
+                textAlign = Paint.Align.RIGHT
+                letterSpacing = -0.08f
             }
-
-            val currentPhysicalLineCount = text.count { it == '\n' } + 1
-            repeat(extraLines) { i ->
-                Text(
-                    text = (currentPhysicalLineCount + i + 1).toString(),
-                    style =
-                        TextStyle(
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = fontSize,
-                            lineHeight = lineHeight,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                            textAlign = TextAlign.End,
-                        ),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(with(LocalDensity.current) { lineHeight.toDp() })
-                            .padding(horizontal = 4.dp),
-                )
+        }
+    val extraPaint =
+        remember(extraNumberColor, fontSizePx) {
+            TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = Typeface.MONOSPACE
+                textSize = fontSizePx
+                color = extraNumberColor
+                textAlign = Paint.Align.RIGHT
+                letterSpacing = -0.08f
             }
         }
 
-        Spacer(modifier = Modifier.height(bottomBuffer))
+    // Offsets at which a new physical (numbered) line starts.
+    val lineStarts =
+        remember(text) {
+            val starts = mutableSetOf<Int>()
+            starts.add(0)
+            text.forEachIndexed { index, char ->
+                if (char == '\n') starts.add(index + 1)
+            }
+            starts
+        }
+    val physicalLineCount = remember(text) { text.count { it == '\n' } + 1 }
+
+    // Hugs the widest number drawn; recomputes only when the digit count changes.
+    val gutterWidthDp =
+        remember(numberPaint, physicalLineCount + extraLines, density) {
+            val widest = numberPaint.measureText((physicalLineCount + extraLines).toString())
+            with(density) { (widest + 2 * sidePaddingPx + 1f).toDp() }.coerceAtLeast(24.dp)
+        }
+
+    val contentHeightPx =
+        if (layoutResult != null) {
+            topPaddingPx + layoutResult.size.height + extraLines * lineHeightPx + bottomBufferPx
+        } else {
+            0f
+        }
+
+    Box(
+        modifier =
+            modifier
+                .width(gutterWidthDp)
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                .verticalScroll(scrollState),
+    ) {
+        if (layoutResult != null) {
+            Canvas(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(with(density) { contentHeightPx.toDp() }),
+            ) {
+                // Reading scroll here re-runs only the draw phase, not recomposition.
+                val viewTop = scrollState.value.toFloat()
+                val viewBottom = viewTop + viewportHeightPx
+                val layout = layoutResult
+                val lineCount = layout.lineCount
+                val rightX = size.width - sidePaddingPx
+
+                var physicalLine = 0
+                var i = 0
+                // Skip (but still count) the visual lines scrolled out above.
+                while (i < lineCount && topPaddingPx + layout.getLineBottom(i) < viewTop) {
+                    if (lineStarts.contains(layout.getLineStart(i))) physicalLine++
+                    i++
+                }
+                while (i < lineCount && topPaddingPx + layout.getLineTop(i) <= viewBottom) {
+                    if (lineStarts.contains(layout.getLineStart(i))) {
+                        physicalLine++
+                        val baseline =
+                            topPaddingPx + layout.getLineTop(i) - numberPaint.ascent()
+                        val label = physicalLine.toString()
+                        drawIntoCanvas { canvas ->
+                            canvas.nativeCanvas.drawText(
+                                label,
+                                rightX,
+                                baseline,
+                                numberPaint,
+                            )
+                        }
+                    }
+                    i++
+                }
+                val extraTop = topPaddingPx + layout.size.height
+                if (extraTop + extraLines * lineHeightPx > viewTop && extraTop < viewBottom) {
+                    for (e in 0 until extraLines) {
+                        val baseline = extraTop + e * lineHeightPx - extraPaint.ascent()
+                        val label = (physicalLineCount + e + 1).toString()
+                        drawIntoCanvas { canvas ->
+                            canvas.nativeCanvas.drawText(
+                                label,
+                                rightX,
+                                baseline,
+                                extraPaint,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -42,6 +42,15 @@ class ScriptRunnerViewModel
     ) : ViewModel() {
         private val scriptId: Int = savedStateHandle.get<Int>("SCRIPT_ID") ?: -1
 
+        private val intentArgs: String? =
+            savedStateHandle
+                .get<String>(ScriptRunnerActivity.EXTRA_RUNTIME_ARGS)
+                ?.takeIf { it.isNotBlank() }
+        private val intentPrefix: String? =
+            savedStateHandle
+                .get<String>(ScriptRunnerActivity.EXTRA_RUNTIME_PREFIX)
+                ?.takeIf { it.isNotBlank() }
+
         val selectedAccent =
             userPreferencesRepository.selectedAccent
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppTheme.GREEN)
@@ -110,7 +119,9 @@ class ScriptRunnerViewModel
         }
 
         private fun processScriptLogic(script: Script) {
-            if (script.interactionMode == InteractionMode.NONE) {
+            if (intentArgs != null || intentPrefix != null) {
+                executeScript(script, runtimeArgs = intentArgs, runtimePrefix = intentPrefix)
+            } else if (script.interactionMode == InteractionMode.NONE) {
                 executeScript(script)
             } else {
                 _scriptToPrompt.value = script

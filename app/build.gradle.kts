@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.swiftstagrime.termuxrunner"
         minSdk = 24
         targetSdk = 37
-        versionCode = 183
-        versionName = "1.8.3"
+        versionCode = 184
+        versionName = "1.8.4"
 
         testInstrumentationRunner = "io.github.swiftstagrime.termuxrunner.di.HiltTestRunner"
     }
@@ -61,6 +61,8 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             isDebuggable = false
+            // Lets simpleperf/unwindstack collect samples for this variant only.
+            isProfileable = true
         }
     }
     buildFeatures {
@@ -213,9 +215,8 @@ dependencies {
 }
 
 baselineProfile {
-    filter {
-        include("io.github.swiftstagrime.termuxrunner.**")
-    }
+    // No package filter on purpose: framework methods (Compose, coroutines,
+    // Tink...) must be in the profile too — they dominate cold start.
     saveInSrc = true
     automaticGenerationDuringBuild = false
 }

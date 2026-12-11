@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,14 +28,21 @@ fun ScriptIcon(
     iconPath: String?,
     modifier: Modifier = Modifier,
 ) {
-    if (iconPath != null) {
-        AsyncImage(
-            model =
+    val context = LocalContext.current
+    // Remembered so AsyncImage does not get a fresh request on every recomposition.
+    val request =
+        remember(iconPath) {
+            iconPath?.let { path ->
                 ImageRequest
-                    .Builder(LocalContext.current)
-                    .data(File(iconPath))
+                    .Builder(context)
+                    .data(File(path))
                     .crossfade(true)
-                    .build(),
+                    .build()
+            }
+        }
+    if (request != null) {
+        AsyncImage(
+            model = request,
             contentDescription = stringResource(R.string.cd_script_icon),
             modifier =
                 modifier

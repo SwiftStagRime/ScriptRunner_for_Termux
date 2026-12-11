@@ -110,6 +110,7 @@ val stubHomeActions =
         onScriptCodeClick = {},
         onRunClick = {},
         onDeleteScript = {},
+        onDuplicateScript = {},
         onCreateShortcutClick = {},
         onUpdateScript = {},
         onHeartbeatToggle = {},

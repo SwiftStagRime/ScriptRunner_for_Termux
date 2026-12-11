@@ -30,6 +30,7 @@ fun SettingsRoute(
     val selectedMode by viewModel.selectedMode.collectAsStateWithLifecycle()
     val lineWrappingEnabled by viewModel.lineWrappingEnabled.collectAsStateWithLifecycle()
     val bannerEnabled by viewModel.bannerEnabled.collectAsStateWithLifecycle()
+    val dynamicShortcutsEnabled by viewModel.dynamicShortcutsEnabled.collectAsStateWithLifecycle()
     val ioMessage by viewModel.ioState.collectAsStateWithLifecycle()
     val exportFilename = stringResource(R.string.export_filename)
 
@@ -69,6 +70,7 @@ fun SettingsRoute(
             onModeChange = viewModel::setMode,
             onLineWrappingToggle = viewModel::setLineWrappingEnabled,
             onBannerToggle = viewModel::setBannerEnabled,
+            onDynamicShortcutsToggle = viewModel::setDynamicShortcutsEnabled,
             onTriggerExport = { exportLauncher.launch(exportFilename) },
             onTriggerImport = { importBackupLauncher.launch(arrayOf("application/json")) },
             onTriggerScriptImport = { importFileLauncher.launch(arrayOf("*/*")) },
@@ -84,6 +86,7 @@ fun SettingsRoute(
         selectedMode = selectedMode,
         lineWrappingEnabled = lineWrappingEnabled,
         bannerEnabled = bannerEnabled,
+        dynamicShortcutsEnabled = dynamicShortcutsEnabled,
         actions = actions,
     )
 }

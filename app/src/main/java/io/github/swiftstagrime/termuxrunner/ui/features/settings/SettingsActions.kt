@@ -8,6 +8,7 @@ data class SettingsActions(
     val onModeChange: (ThemeMode) -> Unit,
     val onLineWrappingToggle: (Boolean) -> Unit,
     val onBannerToggle: (Boolean) -> Unit,
+    val onDynamicShortcutsToggle: (Boolean) -> Unit,
     val onTriggerExport: () -> Unit,
     val onTriggerImport: () -> Unit,
     val onTriggerScriptImport: () -> Unit,

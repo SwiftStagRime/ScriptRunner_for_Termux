@@ -27,6 +27,10 @@ interface UserPreferencesRepository {
 
     suspend fun setShowQuickSettingsBanner(enabled: Boolean)
 
+    val dynamicShortcutsEnabled: Flow<Boolean>
+
+    suspend fun setDynamicShortcutsEnabled(enabled: Boolean)
+
     fun getScriptIdForTile(tileIndex: Int): Flow<Int?>
 
     suspend fun setScriptIdForTile(

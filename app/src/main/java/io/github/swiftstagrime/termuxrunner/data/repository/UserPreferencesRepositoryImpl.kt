@@ -33,6 +33,7 @@ class UserPreferencesRepositoryImpl
             val EDITOR_LINE_WRAPPING_ENABLED = booleanPreferencesKey("editor_line_wrapping_enabled")
             val WEBHOOK_ENABLED = booleanPreferencesKey("webhook_enabled")
             val SHOW_QS_BANNER = booleanPreferencesKey("show_qs_banner")
+            val DYNAMIC_SHORTCUTS_ENABLED = booleanPreferencesKey("dynamic_shortcuts_enabled")
             val SCRIPT_SORT_OPTION = stringPreferencesKey("script_sort_option")
             val AUTOMATION_SORT_OPTION = stringPreferencesKey("automation_sort_option")
         }
@@ -124,6 +125,14 @@ class UserPreferencesRepositoryImpl
 
         override suspend fun setShowQuickSettingsBanner(enabled: Boolean) {
             context.dataStore.edit { it[Keys.SHOW_QS_BANNER] = enabled }
+        }
+
+        override val dynamicShortcutsEnabled: Flow<Boolean> =
+            context.dataStore.data
+                .map { preferences -> preferences[Keys.DYNAMIC_SHORTCUTS_ENABLED] ?: false }
+
+        override suspend fun setDynamicShortcutsEnabled(enabled: Boolean) {
+            context.dataStore.edit { it[Keys.DYNAMIC_SHORTCUTS_ENABLED] = enabled }
         }
 
         override val scriptSortOption: Flow<String> =

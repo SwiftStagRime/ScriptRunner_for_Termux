@@ -24,6 +24,8 @@
     <string name="home_screen_label">Pantalla de inicio</string>
     <string name="show_tiles_banner_label">Banner de teselas</string>
     <string name="show_tiles_banner_desc">Mostrar el banner de teselas de ajustes rápidos en la parte superior de la pantalla de inicio</string>
+    <string name="dynamic_shortcuts_label">Accesos directos dinámicos</string>
+    <string name="dynamic_shortcuts_desc">Expone los scripts como accesos directos del sistema para que launchers y apps de automatización puedan encontrarlos y ejecutarlos. Limitado a los primeros 50 scripts.</string>
     <string name="menu_export_script">Exportar script</string>
     <string name="export_script_title">Exportar script</string>
     <string name="export_script_format_label">Formato</string>
@@ -104,6 +106,9 @@
     <string name="menu_configuration">Configuración</string>
     <string name="menu_pin_shortcut">Fijar acceso directo</string>
     <string name="menu_delete">Eliminar</string>
+    <string name="menu_duplicate">Duplicar</string>
+    <string name="duplicate_name_suffix">(copia)</string>
+    <string name="msg_script_duplicated">Script duplicado</string>
     <string name="cd_script_icon">Icono del script</string>
     <string name="msg_running_script">Ejecutando: %1$s</string>
     <string name="error_termux_not_installed">Error: Termux no está instalado.</string>
@@ -503,7 +508,8 @@
     <string name="webhook_examples_label">Solicitudes de ejemplo</string>
     <string name="webhook_example_script">Activar script por ID</string>
     <string name="webhook_example_automation">Activar automatización por ID</string>
-    <string name="webhook_query_param_hint">El token también puede pasarse como ?token=SU_TOKEN en la URL.</string>
+    <string name="webhook_example_script_args">Activar script con argumentos</string>
+    <string name="webhook_query_param_hint">El token también puede pasarse como ?token=SU_TOKEN en la URL. Los triggers de scripts aceptan parámetros opcionales: args, prefix y env_NOMBRE=VALOR para variables de entorno adicionales.</string>
     <string name="webhook_enable_label">Activar servidor Webhook</string>
     <string name="webhook_running_indicator">En ejecución en el puerto %1$d</string>
     <string name="webhook_stopped_indicator">Detenido</string>

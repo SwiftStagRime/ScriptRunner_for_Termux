@@ -24,6 +24,7 @@ import io.github.swiftstagrime.termuxrunner.domain.repository.ScriptRepository
 import io.github.swiftstagrime.termuxrunner.domain.repository.ShortcutRepository
 import io.github.swiftstagrime.termuxrunner.domain.repository.UserPreferencesRepository
 import io.github.swiftstagrime.termuxrunner.domain.usecase.DeleteScriptUseCase
+import io.github.swiftstagrime.termuxrunner.domain.usecase.DuplicateScriptUseCase
 import io.github.swiftstagrime.termuxrunner.domain.usecase.RunScriptUseCase
 import io.github.swiftstagrime.termuxrunner.domain.usecase.UpdateScriptUseCase
 import io.github.swiftstagrime.termuxrunner.ui.extensions.UiText
@@ -86,6 +87,7 @@ class HomeViewModel
     constructor(
         private val runScriptUseCase: RunScriptUseCase,
         private val deleteScriptUseCase: DeleteScriptUseCase,
+        private val duplicateScriptUseCase: DuplicateScriptUseCase,
         private val updateScriptUseCase: UpdateScriptUseCase,
         private val shortcutRepository: ShortcutRepository,
         private val iconRepository: IconRepository,
@@ -294,6 +296,26 @@ class HomeViewModel
                 deleteScriptUseCase(script)
                 sendEvent(HomeUiEvent.ShowSnackbar(UiText.StringResource(R.string.msg_script_deleted)))
                 widgetManager.updateScriptsWidget()
+            }
+        }
+
+        fun duplicateScript(script: Script) {
+            viewModelScope.launch(ioDispatcher) {
+                try {
+                    duplicateScriptUseCase(script)
+                    sendEvent(
+                        HomeUiEvent.ShowSnackbar(
+                            UiText.StringResource(R.string.msg_script_duplicated),
+                        ),
+                    )
+                    widgetManager.updateScriptsWidget()
+                } catch (e: Exception) {
+                    sendEvent(
+                        HomeUiEvent.ShowSnackbar(
+                            UiText.DynamicString(e.message ?: "Error"),
+                        ),
+                    )
+                }
             }
         }
 

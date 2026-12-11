@@ -24,6 +24,8 @@
     <string name="home_screen_label">Startbildschirm</string>
     <string name="show_tiles_banner_label">Kachel-Banner</string>
     <string name="show_tiles_banner_desc">Zeigt das Kachel-Banner für Schnellzugriffe oben auf dem Startbildschirm an</string>
+    <string name="dynamic_shortcuts_label">Dynamische Verknüpfungen</string>
+    <string name="dynamic_shortcuts_desc">Skripte als Systemverknüpfungen bereitstellen, damit Launchers und Automations-Apps sie finden und starten können. Begrenzt auf die ersten 50 Skripte.</string>
     <string name="menu_export_script">Skript exportieren</string>
     <string name="export_script_title">Skript exportieren</string>
     <string name="export_script_format_label">Format</string>
@@ -105,6 +107,9 @@
     <string name="menu_configuration">Konfiguration</string>
     <string name="menu_pin_shortcut">Verknüpfung anheften</string>
     <string name="menu_delete">Löschen</string>
+    <string name="menu_duplicate">Duplizieren</string>
+    <string name="duplicate_name_suffix">(Kopie)</string>
+    <string name="msg_script_duplicated">Skript dupliziert</string>
     <string name="cd_script_icon">Skript-Symbol</string>
     <string name="msg_running_script">Führe aus: %1$s</string>
     <string name="error_termux_not_installed">Fehler: Termux ist nicht installiert.</string>
@@ -507,7 +512,8 @@
     <string name="webhook_examples_label">Beispielanfragen</string>
     <string name="webhook_example_script">Skript per ID auslösen</string>
     <string name="webhook_example_automation">Automatisierung per ID auslösen</string>
-    <string name="webhook_query_param_hint">Der Token kann auch als ?token=IHR_TOKEN in der URL übergeben werden.</string>
+    <string name="webhook_example_script_args">Skript mit Argumenten auslösen</string>
+    <string name="webhook_query_param_hint">Der Token kann auch als ?token=IHR_TOKEN in der URL übergeben werden. Skript-Trigger akzeptieren optionale Parameter: args, prefix und env_NAME=WERT für zusätzliche Umgebungsvariablen.</string>
     <string name="webhook_enable_label">Webhook-Server aktivieren</string>
     <string name="webhook_running_indicator">Läuft auf Port %1$d</string>
     <string name="webhook_stopped_indicator">Gestoppt</string>
