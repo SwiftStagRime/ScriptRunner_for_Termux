@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DragIndicator
@@ -117,6 +118,7 @@ data class HomeActions(
     val onScriptCodeClick: (Script) -> Unit,
     val onRunClick: (Script) -> Unit,
     val onDeleteScript: (Script) -> Unit,
+    val onDuplicateScript: (Script) -> Unit,
     val onCreateShortcutClick: (Script) -> Unit,
     val onUpdateScript: (Script) -> Unit,
     val onHeartbeatToggle: (Boolean) -> Unit,
@@ -546,6 +548,7 @@ private fun ScriptList(
                         onConfigClick = actions.onOpenConfig,
                         onRunClick = actions.onRunClick,
                         onDeleteClick = actions.onDeleteScript,
+                        onDuplicateClick = actions.onDuplicateScript,
                         onCreateShortcutClick = actions.onCreateShortcutClick,
                         onHistoryClick = actions.onNavigateToScriptHistory,
                         onExportClick = actions.onExportScript,
@@ -587,6 +590,7 @@ private fun ScriptList(
                         onConfigClick = actions.onOpenConfig,
                         onRunClick = actions.onRunClick,
                         onDeleteClick = actions.onDeleteScript,
+                        onDuplicateClick = actions.onDuplicateScript,
                         onCreateShortcutClick = actions.onCreateShortcutClick,
                         onHistoryClick = actions.onNavigateToScriptHistory,
                         onExportClick = actions.onExportScript,
@@ -613,6 +617,7 @@ private fun ScriptItem(
     onConfigClick: (Script) -> Unit,
     onRunClick: (Script) -> Unit,
     onDeleteClick: (Script) -> Unit,
+    onDuplicateClick: (Script) -> Unit,
     onCreateShortcutClick: (Script) -> Unit,
     onHistoryClick: (Script) -> Unit,
     onExportClick: (Script) -> Unit,
@@ -685,6 +690,7 @@ private fun ScriptItem(
                     onConfigClick = onConfigClick,
                     onCreateShortcutClick = onCreateShortcutClick,
                     onDeleteClick = onDeleteClick,
+                    onDuplicateClick = onDuplicateClick,
                     onHistoryClick = onHistoryClick,
                     onExportClick = onExportClick,
                 )
@@ -699,6 +705,7 @@ private fun ScriptContextMenu(
     onConfigClick: (Script) -> Unit,
     onCreateShortcutClick: (Script) -> Unit,
     onDeleteClick: (Script) -> Unit,
+    onDuplicateClick: (Script) -> Unit,
     onHistoryClick: (Script) -> Unit,
     onExportClick: (Script) -> Unit,
     modifier: Modifier = Modifier,
@@ -800,6 +807,26 @@ private fun ScriptContextMenu(
                 onClick = {
                     showMenu = false
                     onExportClick(script)
+                },
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(R.string.menu_duplicate),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.ContentCopy,
+                        null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = {
+                    showMenu = false
+                    onDuplicateClick(script)
                 },
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))

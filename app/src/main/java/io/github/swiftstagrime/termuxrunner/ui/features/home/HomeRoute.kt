@@ -247,6 +247,7 @@ fun HomeRoute(
                     }
                 },
                 onDeleteScript = viewModel::deleteScript,
+                onDuplicateScript = viewModel::duplicateScript,
                 onCreateShortcutClick = { script ->
                     scriptForShortcutStyle = script
                 },

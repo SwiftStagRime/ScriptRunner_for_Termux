@@ -55,6 +55,7 @@ class WebhookService : Service() {
         private const val TAG = "WebhookService"
         private const val NOTIFICATION_ID = 4201
         private const val CHANNEL_ID = "webhook_service"
+        private const val ENV_PARAM_PREFIX = "env_"
         const val ACTION_STOP = "ACTION_STOP_WEBHOOK"
     }
 
@@ -246,6 +247,15 @@ class WebhookService : Service() {
             )
         }
 
+        // Runtime overrides: ?args=..., ?prefix=..., ?env_NAME=VALUE.
+        val parms = session.parms
+        val runtimeArgs = parms["args"]?.takeIf { it.isNotBlank() }
+        val runtimePrefix = parms["prefix"]?.takeIf { it.isNotBlank() }
+        val runtimeEnv =
+            parms
+                .filterKeys { it.startsWith(ENV_PARAM_PREFIX) && it.length > ENV_PARAM_PREFIX.length }
+                .mapKeys { (key, _) -> key.removePrefix(ENV_PARAM_PREFIX) }
+
         serviceScope.launch {
             val script =
                 runCatching {
@@ -259,9 +269,16 @@ class WebhookService : Service() {
                 }.getOrNull()
 
             if (script != null) {
-                runScriptUseCase(
-                    script = script,
-                )
+                try {
+                    runScriptUseCase(
+                        script = script,
+                        runtimeArgs = runtimeArgs,
+                        runtimePrefix = runtimePrefix,
+                        runtimeEnv = runtimeEnv,
+                    )
+                } catch (e: Exception) {
+                    Log.e("WebhookService", "Failed to run script ${script.id}", e)
+                }
             } else {
                 Log.e("WebhookService", "Script not found for code: $code")
             }

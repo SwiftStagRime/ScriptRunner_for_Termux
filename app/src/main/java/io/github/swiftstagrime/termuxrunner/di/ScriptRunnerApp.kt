@@ -8,11 +8,12 @@ import dagger.hilt.android.HiltAndroidApp
 import io.github.swiftstagrime.termuxrunner.data.automation.AutomationScheduler
 import io.github.swiftstagrime.termuxrunner.data.local.AppDatabase
 import io.github.swiftstagrime.termuxrunner.data.local.KeyManager
-import javax.inject.Inject
+import io.github.swiftstagrime.termuxrunner.data.shortcut.DynamicShortcutSyncer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
 class ScriptRunnerApp :
@@ -32,6 +33,9 @@ class ScriptRunnerApp :
     @Inject
     lateinit var keyManager: KeyManager
 
+    @Inject
+    lateinit var dynamicShortcutSyncer: Lazy<DynamicShortcutSyncer>
+
     private val startupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -42,6 +46,7 @@ class ScriptRunnerApp :
             appDatabase.get()
             automationScheduler.get().ensureSweepEnqueued()
             automationScheduler.get().reconcileEventWatcher()
+            dynamicShortcutSyncer.get().start()
         }
     }
 

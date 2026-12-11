@@ -63,6 +63,14 @@ class SettingsViewModel
                     initialValue = true,
                 )
 
+        val dynamicShortcutsEnabled =
+            userPreferencesRepository.dynamicShortcutsEnabled
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5000),
+                    initialValue = false,
+                )
+
         private val _ioState = MutableStateFlow<UiText?>(null)
         val ioState = _ioState.asStateFlow()
 
@@ -92,6 +100,12 @@ class SettingsViewModel
         fun setBannerEnabled(enabled: Boolean) {
             viewModelScope.launch(ioDispatcher) {
                 userPreferencesRepository.setShowQuickSettingsBanner(enabled)
+            }
+        }
+
+        fun setDynamicShortcutsEnabled(enabled: Boolean) {
+            viewModelScope.launch(ioDispatcher) {
+                userPreferencesRepository.setDynamicShortcutsEnabled(enabled)
             }
         }
 

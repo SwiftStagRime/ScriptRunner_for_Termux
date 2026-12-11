@@ -27,6 +27,8 @@
     <string name="home_screen_label">Home Screen</string>
     <string name="show_tiles_banner_label">Tiles Banner</string>
     <string name="show_tiles_banner_desc">Show the quick settings tiles banner at the top of the home screen</string>
+    <string name="dynamic_shortcuts_label">Dynamic shortcuts</string>
+    <string name="dynamic_shortcuts_desc">Expose scripts as system shortcuts so launchers and automation apps can find and launch them. Limited to the first 50 scripts.</string>
     <string name="menu_export_script">Export Script</string>
     <string name="export_script_title">Export Script</string>
     <string name="export_script_format_label">Format</string>
@@ -107,6 +109,9 @@
     <string name="menu_configuration">Configuration</string>
     <string name="menu_pin_shortcut">Pin Shortcut</string>
     <string name="menu_delete">Delete</string>
+    <string name="menu_duplicate">Duplicate</string>
+    <string name="duplicate_name_suffix">(Copy)</string>
+    <string name="msg_script_duplicated">Script duplicated</string>
     <string name="cd_script_icon">Script Icon</string>
     <string name="msg_running_script">Running: %1$s</string>
     <string name="error_termux_not_installed">Error: Termux is not installed.</string>
@@ -511,7 +516,8 @@
     <string name="webhook_examples_label">Example Requests</string>
     <string name="webhook_example_script">Trigger script by ID</string>
     <string name="webhook_example_automation">Trigger automation by ID</string>
-    <string name="webhook_query_param_hint">Token can also be passed as ?token=YOUR_TOKEN in the URL.</string>
+    <string name="webhook_example_script_args">Trigger script with arguments</string>
+    <string name="webhook_query_param_hint">Token can also be passed as ?token=YOUR_TOKEN in the URL. Script triggers accept optional query parameters: args, prefix and env_NAME=VALUE for extra environment variables.</string>
     <string name="webhook_enable_label">Enable webhook server</string>
     <string name="webhook_running_indicator">Running on port %1$d</string>
     <string name="webhook_stopped_indicator">Stopped</string>

@@ -22,6 +22,12 @@ import kotlinx.coroutines.launch
 class ScriptRunnerActivity : ComponentActivity() {
     private val viewModel: ScriptRunnerViewModel by viewModels()
 
+    companion object {
+        /** Intent extras for non-interactive launches: runtime args and command prefix overrides. */
+        const val EXTRA_RUNTIME_ARGS = "runtime_args"
+        const val EXTRA_RUNTIME_PREFIX = "runtime_prefix"
+    }
+
     private val requestPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestPermission(),

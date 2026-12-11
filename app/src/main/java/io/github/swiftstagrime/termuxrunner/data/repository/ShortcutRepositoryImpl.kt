@@ -2,6 +2,7 @@ package io.github.swiftstagrime.termuxrunner.data.repository
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -45,44 +46,84 @@ class ShortcutRepositoryImpl
         ): ShortcutInfoCompat? =
             withContext(Dispatchers.IO) {
                 if (!isPinningSupported()) return@withContext null
+                buildShortcutInfo(script, useThemedIcon)
+            }
 
-                val iconCompat =
-                    try {
-                        val originalBitmap =
-                            script.iconPath?.let { path ->
-                                BitmapFactory.decodeFile(
-                                    path,
-                                    BitmapFactory.Options().apply {
-                                        inPreferredConfig = Bitmap.Config.ARGB_8888
-                                    },
-                                )
-                            }
+        override suspend fun syncDynamicShortcuts(scripts: List<Script>) {
+            withContext(Dispatchers.IO) {
+                val limited = scripts.take(MAX_DYNAMIC_SHORTCUTS)
+                limited.forEach { script ->
+                    runCatching {
+                        ShortcutManagerCompat.pushDynamicShortcut(
+                            context,
+                            buildShortcutInfo(script, useThemedIcon = false),
+                        )
+                    }
+                }
+                removeStaleDynamicShortcuts(limited.map { shortcutId(it.id) }.toSet())
+            }
+        }
 
-                        if (originalBitmap != null) {
-                            val finalBitmap =
-                                if (useThemedIcon) {
-                                    createThemedBitmap(originalBitmap, context)
-                                } else {
-                                    createStandardAdaptiveBitmap(originalBitmap)
-                                }
+        override fun clearDynamicShortcuts() {
+            ShortcutManagerCompat.removeAllDynamicShortcuts(context)
+        }
 
-                            IconCompat.createWithAdaptiveBitmap(finalBitmap).also {
-                                if (!originalBitmap.isRecycled) originalBitmap.recycle()
-                            }
-                        } else {
-                            IconCompat.createWithResource(context, R.drawable.ic_launcher_foreground)
+        private fun removeStaleDynamicShortcuts(currentIds: Set<String>) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+
+            val manager = context.getSystemService(ShortcutManager::class.java) ?: return
+            val staleIds =
+                manager.dynamicShortcuts
+                    .map { it.id }
+                    .filter { it.startsWith(SHORTCUT_ID_PREFIX) && it !in currentIds }
+            if (staleIds.isNotEmpty()) {
+                manager.removeDynamicShortcuts(staleIds)
+            }
+        }
+
+        private fun shortcutId(scriptId: Int): String = "$SHORTCUT_ID_PREFIX$scriptId"
+
+        private fun buildShortcutInfo(
+            script: Script,
+            useThemedIcon: Boolean,
+        ): ShortcutInfoCompat {
+            val iconCompat =
+                try {
+                    val originalBitmap =
+                        script.iconPath?.let { path ->
+                            BitmapFactory.decodeFile(
+                                path,
+                                BitmapFactory.Options().apply {
+                                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                                },
+                            )
                         }
-                    } catch (e: Exception) {
+
+                    if (originalBitmap != null) {
+                        val finalBitmap =
+                            if (useThemedIcon) {
+                                createThemedBitmap(originalBitmap, context)
+                            } else {
+                                createStandardAdaptiveBitmap(originalBitmap)
+                            }
+
+                        IconCompat.createWithAdaptiveBitmap(finalBitmap).also {
+                            if (!originalBitmap.isRecycled) originalBitmap.recycle()
+                        }
+                    } else {
                         IconCompat.createWithResource(context, R.drawable.ic_launcher_foreground)
                     }
+                } catch (e: Exception) {
+                    IconCompat.createWithResource(context, R.drawable.ic_launcher_foreground)
+                }
 
-                ShortcutInfoCompat
-                    .Builder(context, "script_${script.id}")
-                    .setShortLabel(script.name)
-                    .setIcon(iconCompat)
-                    .setIntent(createRunnerIntent(script))
-                    .build()
-            }
+            return ShortcutInfoCompat
+                .Builder(context, shortcutId(script.id))
+                .setShortLabel(script.name)
+                .setIcon(iconCompat)
+                .setIntent(createRunnerIntent(script))
+                .build()
+        }
 
         private fun createStandardAdaptiveBitmap(src: Bitmap): Bitmap {
             val targetSize = 256
@@ -187,5 +228,11 @@ class ShortcutRepositoryImpl
                     Pair(Color.LTGRAY, Color.BLUE)
                 }
             }
+        }
+
+        companion object {
+            private const val SHORTCUT_ID_PREFIX = "script_"
+
+            private const val MAX_DYNAMIC_SHORTCUTS = 50
         }
     }

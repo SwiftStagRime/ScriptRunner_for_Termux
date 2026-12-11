@@ -77,6 +77,7 @@ fun SettingsScreen(
     selectedMode: ThemeMode,
     lineWrappingEnabled: Boolean,
     bannerEnabled: Boolean,
+    dynamicShortcutsEnabled: Boolean,
     actions: SettingsActions,
 ) {
     val outerBackgroundColor = MaterialTheme.colorScheme.surface
@@ -118,7 +119,7 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                HomeSection(bannerEnabled, actions)
+                HomeSection(bannerEnabled, dynamicShortcutsEnabled, actions)
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -228,6 +229,7 @@ private fun AppearanceSection(
 @Composable
 private fun HomeSection(
     bannerEnabled: Boolean,
+    dynamicShortcutsEnabled: Boolean,
     actions: SettingsActions,
 ) {
     Text(
@@ -242,6 +244,13 @@ private fun HomeSection(
         description = stringResource(R.string.show_tiles_banner_desc),
         checked = bannerEnabled,
         onCheckedChange = actions.onBannerToggle,
+    )
+
+    SwitchRow(
+        title = stringResource(R.string.dynamic_shortcuts_label),
+        description = stringResource(R.string.dynamic_shortcuts_desc),
+        checked = dynamicShortcutsEnabled,
+        onCheckedChange = actions.onDynamicShortcutsToggle,
     )
 }
 
@@ -648,12 +657,14 @@ fun PreviewSettingsScreen() {
             selectedMode = ThemeMode.SYSTEM,
             lineWrappingEnabled = false,
             bannerEnabled = true,
+            dynamicShortcutsEnabled = false,
             actions =
                 SettingsActions(
                     onAccentChange = {},
                     onModeChange = {},
                     onLineWrappingToggle = {},
                     onBannerToggle = {},
+                    onDynamicShortcutsToggle = {},
                     onTriggerExport = {},
                     onTriggerImport = {},
                     onTriggerScriptImport = {},

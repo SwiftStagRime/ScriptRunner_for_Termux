@@ -24,6 +24,8 @@
     <string name="home_screen_label">Tela inicial</string>
     <string name="show_tiles_banner_label">Banner de tiles</string>
     <string name="show_tiles_banner_desc">Exibe o banner de tiles de configurações rápidas no topo da tela inicial</string>
+    <string name="dynamic_shortcuts_label">Atalhos dinâmicos</string>
+    <string name="dynamic_shortcuts_desc">Expõe scripts como atalhos do sistema para que launchers e apps de automação possam encontrá-los e executá-los. Limitado aos primeiros 50 scripts.</string>
     <string name="menu_export_script">Exportar script</string>
     <string name="export_script_title">Exportar script</string>
     <string name="export_script_format_label">Formato</string>
@@ -104,6 +106,9 @@
     <string name="menu_configuration">Configuração</string>
     <string name="menu_pin_shortcut">Fixar Atalho</string>
     <string name="menu_delete">Excluir</string>
+    <string name="menu_duplicate">Duplicar</string>
+    <string name="duplicate_name_suffix">(cópia)</string>
+    <string name="msg_script_duplicated">Script duplicado</string>
     <string name="cd_script_icon">Ícone do Script</string>
     <string name="msg_running_script">Executando: %1$s</string>
     <string name="error_termux_not_installed">Erro: Termux não está instalado.</string>
@@ -504,7 +509,8 @@
     <string name="webhook_examples_label">Solicitações de exemplo</string>
     <string name="webhook_example_script">Disparar script por ID</string>
     <string name="webhook_example_automation">Disparar automação por ID</string>
-    <string name="webhook_query_param_hint">O token também pode ser passado como ?token=SEU_TOKEN na URL.</string>
+    <string name="webhook_example_script_args">Acionar script com argumentos</string>
+    <string name="webhook_query_param_hint">O token também pode ser passado como ?token=SEU_TOKEN na URL. Os triggers de script aceitam parâmetros opcionais: args, prefix e env_NOME=VALOR para variáveis de ambiente extras.</string>
     <string name="webhook_enable_label">Ativar servidor Webhook</string>
     <string name="webhook_running_indicator">Ativo na porta %1$d</string>
     <string name="webhook_stopped_indicator">Parado</string>
